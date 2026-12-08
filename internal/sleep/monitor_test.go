@@ -15,11 +15,14 @@ func TestMatchedAgents(t *testing.T) {
 		"vim --claude-notes.md",
 		// A Windows image name.
 		"opencode.exe",
-		// An unrelated runtime.
+		// Antigravity CLI binary.
+		"/Users/x/.local/bin/agy --continue",
+		// An unrelated runtime and a word merely containing "agy".
 		"node server.js",
+		"/usr/bin/legacy",
 	})
 	sort.Strings(got)
-	want := []string{"claude", "codex", "opencode"}
+	want := []string{"agy", "claude", "codex", "opencode"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("matchedAgents = %v, want %v", got, want)
 	}

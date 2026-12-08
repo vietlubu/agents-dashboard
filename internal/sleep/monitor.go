@@ -12,13 +12,15 @@ import (
 // lowercased path segment of a process argument, so a native binary (`codex`), an npm
 // package directory (`claude-code`) and a Windows image name (`opencode.exe`) all count.
 var agentProcessNames = map[string]struct{}{
-	"claude":   {},
-	"codex":    {},
-	"opencode": {},
-	"pi":       {},
-	"omp":      {},
-	"freebuff": {},
-	"dsh":      {},
+	"claude":      {},
+	"codex":       {},
+	"opencode":    {},
+	"pi":          {},
+	"omp":         {},
+	"freebuff":    {},
+	"dsh":         {},
+	"agy":         {},
+	"antigravity": {},
 }
 
 // matchedAgents finds the agent names inside a process list. Each entry may be a bare image

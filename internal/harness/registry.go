@@ -30,6 +30,7 @@ func AllWithHome(home string) []Adapter {
 		newFreebuffAdapter(home),
 		newFreebuffDesktopAdapter(home),
 		newDshAdapter(home),
+		newAntigravityAdapter(home),
 	}
 }
 
