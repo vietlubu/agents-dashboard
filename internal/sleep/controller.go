@@ -402,6 +402,10 @@ func (c *Controller) tickOnce(ctx context.Context) {
 	}
 	st.Detail = "sleeping"
 	c.publish(st)
+	c.log.Info("putting machine to sleep: agents stopped and user away",
+		"agentsIdle", time.Since(idleSince).Round(time.Second),
+		"userIdle", idle.Round(time.Second),
+		"lastWrite", time.UnixMilli(act.LastWriteMs))
 	if err := c.sleeper.Sleep(); err != nil {
 		c.log.Warn("put machine to sleep", "error", err)
 		c.mu.Lock()

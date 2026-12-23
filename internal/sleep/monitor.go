@@ -67,20 +67,23 @@ func agentNameInToken(field string) string {
 }
 
 // Monitor is the default ActivityProvider. It combines the store's last-write timestamp
-// (file/database activity, including the sync engine's own marker) with a process listing.
+// (file/database activity, including the sync engine's own marker) with a process listing
+// and the agent's own statement that a turn is running.
 type Monitor struct {
 	db          *store.DB
 	lastChanged func() int64
 	procs       ProcessLister
+	busy        func() bool
 }
 
-// NewMonitor builds the default activity provider. lastChanged may be nil.
-func NewMonitor(db *store.DB, lastChanged func() int64, procs ProcessLister) *Monitor {
-	return &Monitor{db: db, lastChanged: lastChanged, procs: procs}
+// NewMonitor builds the default activity provider. lastChanged and busy may be nil.
+func NewMonitor(db *store.DB, lastChanged func() int64, procs ProcessLister, busy func() bool) *Monitor {
+	return &Monitor{db: db, lastChanged: lastChanged, procs: procs, busy: busy}
 }
 
-// Observe reads both signals and decides whether a session is active: an agent process
-// must be running AND it must have written within the window.
+// Observe decides whether a session is active: an agent process is running AND has written
+// within the window, or an agent states that it is mid-turn. The second signal covers a turn
+// blocked on a long command, which writes nothing until the command returns.
 func (m *Monitor) Observe(ctx context.Context, window time.Duration) (Activity, error) {
 	var out Activity
 
@@ -109,6 +112,9 @@ func (m *Monitor) Observe(ctx context.Context, window time.Duration) (Activity, 
 	now := time.Now().UnixMilli()
 	recent := out.LastWriteMs > 0 && now-out.LastWriteMs < window.Milliseconds()
 	out.Active = out.AgentRunning && recent
+	if !out.Active && m.busy != nil {
+		out.Active = m.busy()
+	}
 
 	if n, err := m.db.ActiveSessionCount(ctx, now-window.Milliseconds()); err == nil {
 		out.ActiveSessions = n

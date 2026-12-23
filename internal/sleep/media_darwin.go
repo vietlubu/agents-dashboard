@@ -18,13 +18,38 @@ import (
 type darwinMediaWatcher struct{}
 
 func (darwinMediaWatcher) MediaPlaying() (Media, bool) {
-	ctx, cancel := context.WithTimeout(context.Background(), mediaProbeTimeout)
-	defer cancel()
-	out, err := exec.CommandContext(ctx, "pmset", "-g", "assertions").Output()
+	report, err := readAssertions()
 	if err != nil {
 		return Media{}, false
 	}
-	return parseAssertions(string(out), os.Getpid()), true
+	return parseAssertions(report, os.Getpid()), true
+}
+
+func readAssertions() (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), mediaProbeTimeout)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "pmset", "-g", "assertions").Output()
+	return string(out), err
+}
+
+// ompAssertionName is the reason omp gives the assertion it holds for exactly as long as a
+// turn is running. The owner is not checked: it reads "omp" or "bun" depending on the install.
+const ompAssertionName = "omp agent session"
+
+func defaultAgentBusy() func() bool {
+	return func() bool {
+		report, err := readAssertions()
+		return err == nil && agentAssertionHeld(report)
+	}
+}
+
+func agentAssertionHeld(report string) bool {
+	for _, a := range parseAssertionEntries(report) {
+		if a.name == ompAssertionName {
+			return true
+		}
+	}
+	return false
 }
 
 // powerAssertion is one entry of the "Listed by owning process" section. created is the

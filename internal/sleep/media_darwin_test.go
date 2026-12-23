@@ -156,6 +156,25 @@ Listed by owning process:
 	}
 }
 
+func TestAgentAssertionHeld(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		report string
+		want   bool
+	}{
+		{"omp running under bun", capturedAssertions, true},
+		{"omp standalone binary", `Listed by owning process:
+   pid 28591(omp): [0x000c349700019d9a] 00:00:28 PreventUserIdleSystemSleep named: "omp agent session"  
+`, true},
+		{"only our own caffeinate", idleAssertions, false},
+		{"empty report", "", false},
+	} {
+		if got := agentAssertionHeld(tc.report); got != tc.want {
+			t.Errorf("%s: held = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
 // The captured report must keep classifying as playback even when the dashboard is not the
 // owner of the caffeinate child, because a user-run caffeinate for another app is a
 // deliberate keep-awake request, not playback.

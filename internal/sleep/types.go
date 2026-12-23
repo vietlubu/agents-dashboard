@@ -2,7 +2,9 @@
 // agent is active. Agent mode sleeps after sessions stop and the user has stepped away.
 //
 // Agent activity requires both a running process and a recently written session file or
-// database, so an editor left open on an idle session does not hold the machine awake.
+// database, so an editor left open on an idle session does not hold the machine awake. An
+// agent that states it is mid-turn (omp's power assertion on macOS) counts as active even
+// when it has written nothing, because a turn can wait on one command for a long time.
 //
 // Stepping away is judged by input idle time, which playback defeats: a video produces no
 // keyboard or mouse events. Media playback is therefore a second signal, and while it is

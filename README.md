@@ -178,9 +178,11 @@ supported scopes. Saved changes update both surfaces immediately:
 
 - **Off** leaves ordinary sleep to the operating system, retaining the selected scopes.
 - **While an agent is active** holds the selected assertions while an agent process is running
-  **and** its session was written within the active window. After activity stops, it sleeps
-  after the configured delay only when the keyboard and mouse are idle. Before any agent has
-  run, it does not start a countdown.
+  **and** its session was written within the active window. On macOS, omp also counts as active
+  for as long as it is running a turn, even while it waits on a long command that writes
+  nothing. For other agents, raise the active window if they run such commands. After
+  activity stops, it sleeps after the configured delay only when the keyboard and mouse are
+  idle. Before any agent has run, it does not start a countdown.
 - **Always prevent sleep** continuously holds the selected assertions while the app is running,
   even without an agent. It never starts a countdown or automatically suspends the machine.
   On macOS this prevents **idle** sleep, not an explicit **Apple → Sleep** request. The system

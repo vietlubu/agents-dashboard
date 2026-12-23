@@ -87,7 +87,7 @@ func main() {
 	platform := sleep.DefaultPlatform()
 	controller := sleep.New(sleep.Deps{
 		Cfg:            cfg,
-		Activity:       sleep.NewMonitor(db, engine.LastChangedAt, platform.Processes),
+		Activity:       sleep.NewMonitor(db, engine.LastChangedAt, platform.Processes, platform.AgentBusy),
 		Inhibitor:      platform.Inhibitor,
 		Sleeper:        platform.Sleeper,
 		DisplaySleeper: platform.DisplaySleeper,

@@ -10,6 +10,7 @@ type Platform struct {
 	Idler          Idler
 	Media          MediaWatcher
 	Processes      ProcessLister
+	AgentBusy      func() bool // nil where agents expose no such signal
 	Supported      bool
 	LidSupported   bool
 }
@@ -24,6 +25,7 @@ func DefaultPlatform() Platform {
 		Idler:          defaultIdler(),
 		Media:          defaultMediaWatcher(),
 		Processes:      DefaultProcessLister(),
+		AgentBusy:      defaultAgentBusy(),
 		Supported:      PlatformSupported(),
 		LidSupported:   platformLidSupported(),
 	}
