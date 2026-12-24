@@ -54,6 +54,9 @@ func openMainWindow(app *application.App) {
 // Sleep and settings changes request an immediate refresh through the same loop.
 const trayRefreshTick = 30 * time.Second
 
+// trayHiddenTick is how often a paused icon animation checks whether it can be seen again.
+const trayHiddenTick = 500 * time.Millisecond
+
 // trayLabels are the menu-bar strings for one locale. The tray lives in Go, outside the
 // Vue i18n bundle, so it carries its own small table and follows settings.locale.
 type trayLabels struct {
@@ -221,9 +224,15 @@ type tray struct {
 
 	locale      string
 	labels      trayLabels
-	iconKey     string // sprite shown now, empty for the default icon; used by loop only
 	refreshKick chan struct{}
 	stop        chan struct{}
+
+	// The icon shown now; used by loop only.
+	iconKey   string // sprite, empty for the default icon
+	animated  bool
+	frames    []pokemon.Frame
+	frame     int
+	nextFrame *time.Timer
 }
 
 // setupTray creates the menu bar (desktop builds only). A duplicate registration would
@@ -338,14 +347,26 @@ func openWindow() {
 func (t *tray) loop() {
 	ticker := time.NewTicker(trayRefreshTick)
 	defer ticker.Stop()
+	t.nextFrame = time.NewTimer(0)
+	t.nextFrame.Stop()
+	defer t.nextFrame.Stop()
+	// Here rather than in setupTray: the first sprite may have to be downloaded.
+	t.refreshIcon()
 	for {
-		// Here rather than in setupTray: the first sprite may have to be downloaded.
-		t.refreshIcon()
 		select {
 		case <-ticker.C:
 			t.refresh()
+			t.refreshIcon()
 		case <-t.refreshKick:
 			t.refresh()
+			t.refreshIcon()
+		case <-t.nextFrame.C:
+			// Redrawing costs a few percent of a core, so not while nobody can see it.
+			if trayVisible() {
+				t.showFrame((t.frame + 1) % len(t.frames))
+			} else {
+				t.nextFrame.Reset(trayHiddenTick)
+			}
 		case <-t.stop:
 			return
 		}
@@ -353,38 +374,49 @@ func (t *tray) loop() {
 }
 
 // refreshIcon shows the companion's sprite as the menu-bar and Dock icon, or the default icons
-// when that is switched off. A sprite that cannot be loaded leaves the icons as they are, and
-// the next tick tries again.
+// when that is switched off. Only the menu bar is animated. A sprite that cannot be loaded leaves
+// the icons as they are, and the next tick tries again.
 func (t *tray) refreshIcon() {
 	st, err := t.companion.TrayState()
 	if err != nil {
 		return
 	}
-	key := ""
+	key, animated := "", false
 	if st.SpriteIcon {
-		key = st.IconKey
+		key, animated = st.IconKey, animateTray()
 	}
-	if key == t.iconKey {
+	if key == t.iconKey && animated == t.animated {
 		return
 	}
-	var trayPNG, dockPNG []byte
-	if key == "" {
-		trayPNG = trayIcon()
-	} else {
+	frames := []pokemon.Frame{{PNG: trayIcon()}}
+	var dockPNG []byte
+	if key != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		if trayPNG, err = t.companion.IconPNG(ctx, 0); err != nil {
+		if frames, err = t.companion.TrayFrames(ctx, animated); err != nil {
 			return
 		}
 		if dockPNG, err = t.companion.IconPNG(ctx, 512); err != nil {
 			return
 		}
 	}
-	if len(trayPNG) > 0 {
-		t.item.SetIcon(trayPNG)
-	}
+	t.frames = frames
+	t.showFrame(0)
 	setDockIcon(dockPNG)
-	t.iconKey = key
+	t.iconKey, t.animated = key, animated
+}
+
+// showFrame puts one picture in the menu bar and, for an animation, schedules the next.
+func (t *tray) showFrame(i int) {
+	t.frame = i
+	if icon := t.frames[i].PNG; len(icon) > 0 {
+		t.item.SetIcon(icon)
+	}
+	if len(t.frames) > 1 {
+		t.nextFrame.Reset(t.frames[i].Delay)
+	} else {
+		t.nextFrame.Stop()
+	}
 }
 
 // companionLabel is the menu line about the companion.

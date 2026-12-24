@@ -32,6 +32,27 @@ static void agentsSetDockIcon(const void *bytes, int length) {
         [data release];
     });
 }
+
+static bool agentsReduceMotion(void) {
+    return [[NSWorkspace sharedWorkspace] accessibilityDisplayShouldReduceMotion];
+}
+
+// agentsTrayVisible answers from the previous call's look, because windows may only be read on
+// the main thread. Without a status bar window to ask, the icon counts as visible.
+static bool agentsTrayVisible(void) {
+    static _Atomic bool visible = true;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        bool found = false, seen = false;
+        for (NSWindow *window in [NSApp windows]) {
+            if ([NSStringFromClass([window class]) isEqualToString:@"NSStatusBarWindow"]) {
+                found = true;
+                seen = seen || ([window occlusionState] & NSWindowOcclusionStateVisible) != 0;
+            }
+        }
+        visible = !found || seen;
+    });
+    return visible;
+}
 */
 import "C"
 
@@ -59,6 +80,14 @@ func setDockIcon(png []byte) {
 	}
 	C.agentsSetDockIcon(unsafe.Pointer(&png[0]), C.int(len(png)))
 }
+
+// animateTray reports whether the menu-bar sprite may move: not when the user asked macOS to
+// reduce motion.
+func animateTray() bool { return !bool(C.agentsReduceMotion()) }
+
+// trayVisible reports whether the menu-bar icon can be seen: not while the menu bar is hidden
+// or the display is off.
+func trayVisible() bool { return bool(C.agentsTrayVisible()) }
 
 // installWindowCloseBehavior turns the window's close button into "hide to the menu bar":
 // the event is cancelled (so the window is not destroyed), the Dock icon disappears, and

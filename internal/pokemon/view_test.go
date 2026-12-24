@@ -1,8 +1,11 @@
 package pokemon
 
 import (
+	"bytes"
 	"image"
 	"image/color"
+	"image/gif"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -51,15 +54,78 @@ func TestSquareIcon(t *testing.T) {
 			src.Set(x, y, red)
 		}
 	}
-	if small := squareIcon(src, 0); small.Bounds().Dx() != 20 || opaqueBounds(small) != image.Rect(0, 5, 20, 15) {
+	if small := squareIcon(src, opaqueBounds(src), 0); small.Bounds().Dx() != 20 || opaqueBounds(small) != image.Rect(0, 5, 20, 15) {
 		t.Errorf("tray icon: %v holding %v", small.Bounds(), opaqueBounds(small))
 	}
-	big := squareIcon(src, 512) // 409 usable pixels hold a scale of 20
+	big := squareIcon(src, opaqueBounds(src), 512) // 409 usable pixels hold a scale of 20
 	if got := opaqueBounds(big); big.Bounds().Dx() != 512 || got != image.Rect(56, 156, 456, 356) {
 		t.Errorf("dock icon: %v holding %v", big.Bounds(), got)
 	}
-	if empty := squareIcon(image.NewNRGBA(image.Rect(0, 0, 4, 4)), 0); empty.Bounds().Dx() != 1 {
+	if empty := squareIcon(image.NewNRGBA(image.Rect(0, 0, 4, 4)), image.Rectangle{}, 0); empty.Bounds().Dx() != 1 {
 		t.Errorf("an empty sprite gives %v", empty.Bounds())
+	}
+}
+
+// A dot moves right one pixel every 50 ms, each frame clearing the one before.
+func TestTrayFrames(t *testing.T) {
+	anim := &gif.GIF{Config: image.Config{Width: 10, Height: 10}}
+	for x := range 5 {
+		dot := image.NewPaletted(image.Rect(2+x, 3, 3+x, 4), color.Palette{color.Transparent, color.Black})
+		dot.Pix[0] = 1
+		anim.Image = append(anim.Image, dot)
+		anim.Delay = append(anim.Delay, 5)
+		anim.Disposal = append(anim.Disposal, gif.DisposalBackground)
+	}
+	var animated, still bytes.Buffer
+	if err := gif.EncodeAll(&animated, anim); err != nil {
+		t.Fatal(err)
+	}
+	if err := png.Encode(&still, image.NewNRGBA(image.Rect(0, 0, 4, 4))); err != nil {
+		t.Fatal(err)
+	}
+	hasGIF := true
+	source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case !strings.HasSuffix(r.URL.Path, ".gif"):
+			_, _ = w.Write(still.Bytes())
+		case hasGIF:
+			_, _ = w.Write(animated.Bytes())
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer source.Close()
+	open := func() *fixture {
+		f := openFixture(t)
+		f.sprites.source = source.URL
+		if err := f.Import(sampleRaw); err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+
+	f := open()
+	frames, err := f.TrayFrames(t.Context(), true)
+	if err != nil || len(frames) != 3 {
+		t.Fatalf("%d frames, %v; want 3", len(frames), err)
+	}
+	for i, frame := range frames {
+		img, err := png.Decode(bytes.NewReader(frame.PNG))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Shared 5x1 crop centred in a 5x5 square: only the dot of frames 0, 2 and 4.
+		want := image.Rect(2*i, 2, 2*i+1, 3)
+		if img.Bounds().Dx() != 5 || opaqueBounds(img) != want || frame.Delay != trayFrameMin {
+			t.Errorf("frame %d: %v holding %v for %v, want %v", i, img.Bounds(), opaqueBounds(img), frame.Delay, want)
+		}
+	}
+	if frames, err := f.TrayFrames(t.Context(), false); err != nil || len(frames) != 1 {
+		t.Errorf("still icon: %d frames, %v", len(frames), err)
+	}
+	hasGIF = false
+	if frames, err := open().TrayFrames(t.Context(), true); err != nil || len(frames) != 1 {
+		t.Errorf("a sprite without animation: %d frames, %v", len(frames), err)
 	}
 }
 
