@@ -29,6 +29,7 @@ One Go binary, two shapes: a native desktop window (Wails v3 webview) or — wit
 | **Analysis** | Period comparison, model efficiency, latency by harness, outcome breakdown, per-project table |
 | **Events** | Raw normalized events, configurable columns, paginated |
 | **Sessions** | Session table plus a detail panel that groups a session's events, models and projects |
+| **Pokémon** | A companion raised on the tokens your agents use: eggs, evolutions, Pokédex, bag, shop, and import from PokeTokenBar |
 | **Settings** | Timezone / locale / theme, scan roots, price rules and the resolved pricing table, data actions |
 
 | Realtime | Analysis |
@@ -66,8 +67,19 @@ expected location rather than an error.
 The parsers JSON-decode into fixed whitelist structs. Prompt text, response text and tool
 payloads are **never** read into memory, and usage/session data never leaves the machine.
 Outbound requests are price-catalog downloads (disable with
-`AGENTS_DASHBOARD_AUTO_SYNC_PRICES=false`) and desktop release checks against GitHub.
-Update payloads are downloaded only after explicit confirmation.
+`AGENTS_DASHBOARD_AUTO_SYNC_PRICES=false`), desktop release checks against GitHub, and
+Pokémon sprites from `raw.githubusercontent.com`, each cached after its first download. The
+desktop app fetches the current sprite for its icon even if the Pokémon page is never opened;
+turn that off under **Pokémon → Settings**. Update payloads are downloaded only after explicit
+confirmation.
+
+**Pokémon → Bag → Free Rare Candy** is off by default. When switched on, it reads the Claude
+Code sign-in (`.credentials.json` or the macOS Keychain) to ask `api.anthropic.com` for your
+limits, and asks the installed Codex CLI for its own. The token goes nowhere else and is never
+stored or logged.
+
+Pokémon progress is kept in `pokemon/state.json` in the data directory, outside the database, so
+deleting all data does not touch it.
 
 ## Install & run
 
@@ -289,6 +301,9 @@ polling: `data:changed` bumps a version counter that refetches the live queries.
 | `internal/sync/` | Engine, adaptive scheduler, reporting |
 | `internal/service/` | Wails bindings (dashboard, events, meta, settings, sync) |
 | `internal/pricing/` | Price catalog, catalog sync, model normalization |
+| `internal/pokemon/` | Companion rules, saved progress, PokeTokenBar import, sprite cache |
+| `internal/limits/` | Claude Code and Codex limit readers |
+| `cmd/pokemon-data/` | Regenerates the embedded species dataset (`go generate ./internal/pokemon`) |
 | `internal/update/` | Wails GitHub adapter and platform-specific install preflight |
 | `frontend/src/api/` | The single seam over generated bindings |
 | `frontend/src/views/`, `components/`, `stores/`, `composables/` | Vue 3 + TypeScript UI |

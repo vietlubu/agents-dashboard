@@ -56,8 +56,9 @@ End-to-end:
 ### Sync events (`internal/service/service.go` ↔ `frontend/src/api/sync.ts` `EVENTS`)
 
 `sync:state`, `sync:progress`, `sync:done`, `sync:error`, `data:changed`,
-`pricing:synced`, `settings:saved`, `sleep:status`. Keep both sides in sync when adding one.
-(`sleep:status` is emitted by the sleep controller, not the sync engine.)
+`pricing:synced`, `settings:saved`, `sleep:status`, `pokemon:changed`, `pokemon:moment`. Keep
+both sides in sync when adding one. (`sleep:status` is emitted by the sleep controller and
+`pokemon:*` by the companion, not the sync engine.)
 
 ### Store internals worth knowing
 
@@ -80,7 +81,9 @@ End-to-end:
 | `internal/store/` | `schema.go` DDL, `db.go` handles/DSN, `query.go` reads, `rollups.go`, `dto.go` |
 | `internal/sync/` | `engine.go`, `scheduler.go`, `report.go` |
 | `internal/sleep/` | keep-awake controller + per-OS inhibitors/sleepers/idlers and one-shot sleep/display/screensaver actions (`controller.go`, `monitor.go`, `platform_<os>.go`) |
-| `internal/service/` | Wails bindings: `app/service.go`, `dashboard.go`, `events.go`, `meta.go`, `settings.go`, `sync.go` |
+|`internal/pokemon/`|Pokémon companion. `game.go` holds the rules (pure, no I/O); `companion.go` owns `<Home>/pokemon/state.json`, which is **not** derived data and must survive `DeleteAllData`; `importer.go` is the trust boundary for foreign saves; `species.json` is generated|
+|`internal/limits/`|Claude Code and Codex limit readers (opt-in). Never log a token, header or body here|
+|`internal/service/`|Wails bindings: `app/service.go`, `dashboard.go`, `events.go`, `meta.go`, `pokemon.go`, `settings.go`, `sync.go`|
 | `internal/pricing/` | `catalog.go` (atomic snapshot), `sync.go` (downloads), `normalize.go` |
 | `internal/config/` | `config.go`, `paths.go` |
 | `frontend/src/` | Vue app: `api/` (thin binding seam), `stores/`, `views/`, `components/`, `composables/`, `lib/`, `i18n/`, `styles/` |
