@@ -57,6 +57,7 @@ type game struct {
 	roll   func() uint64
 	now    time.Time
 	events []Event
+	quiet  bool // replacing the progress is not a string of achievements
 }
 
 func (g *game) st() *State { return &g.save.State }
