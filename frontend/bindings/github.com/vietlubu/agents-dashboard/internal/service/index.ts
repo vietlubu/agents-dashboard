@@ -5,6 +5,7 @@ import * as AppService from "./appservice.js";
 import * as DashboardService from "./dashboardservice.js";
 import * as EventsService from "./eventsservice.js";
 import * as MetaService from "./metaservice.js";
+import * as PokemonService from "./pokemonservice.js";
 import * as SettingsService from "./settingsservice.js";
 import * as SleepService from "./sleepservice.js";
 import * as SyncService from "./syncservice.js";
@@ -13,6 +14,7 @@ export {
     DashboardService,
     EventsService,
     MetaService,
+    PokemonService,
     SettingsService,
     SleepService,
     SyncService

@@ -32,4 +32,6 @@ export const EVENTS = {
   settingsSaved: "settings:saved",
   appUpdate: "app:update",
   sleepStatus: "sleep:status",
+  pokemonChanged: "pokemon:changed",
+  pokemonMoment: "pokemon:moment",
 } as const;

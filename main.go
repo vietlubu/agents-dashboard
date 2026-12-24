@@ -18,6 +18,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/vietlubu/agents-dashboard/internal/config"
+	"github.com/vietlubu/agents-dashboard/internal/pokemon"
 	"github.com/vietlubu/agents-dashboard/internal/pricing"
 	"github.com/vietlubu/agents-dashboard/internal/service"
 	"github.com/vietlubu/agents-dashboard/internal/sleep"
@@ -46,6 +47,8 @@ func init() {
 	application.RegisterEvent[store.Settings](service.EventSettingsSaved)
 	application.RegisterEvent[service.UpdateStatus](service.EventAppUpdate)
 	application.RegisterEvent[sleep.Status](service.EventSleepStatus)
+	application.RegisterEvent[pokemon.ChangedEvent](service.EventPokemonChanged)
+	application.RegisterEvent[pokemon.Event](service.EventPokemonMoment)
 }
 
 func main() {
@@ -71,6 +74,21 @@ func main() {
 	}
 	defer db.Close()
 
+	var app *application.App
+	emit := func(name string, payload any) {
+		if app != nil {
+			app.Event.Emit(name, payload)
+		}
+	}
+	companion := pokemon.Open(pokemon.Deps{
+		DB:         db,
+		Cfg:        cfg,
+		Log:        logger,
+		Emit:       emit,
+		Dir:        filepath.Join(cfg.Home, "pokemon"),
+		ImportPath: pokeTokenBarSave(),
+	})
+
 	ctx := context.Background()
 	catalog := pricing.NewCatalog(logger)
 	if err := catalog.Reload(ctx, db); err != nil {
@@ -83,7 +101,6 @@ func main() {
 	engine := syncengine.New(db, cfg, catalog, logger, nil)
 	scheduler := syncengine.NewScheduler(engine, cfg, logger)
 
-	var app *application.App
 	platform := sleep.DefaultPlatform()
 	controller := sleep.New(sleep.Deps{
 		Cfg:            cfg,
@@ -97,11 +114,7 @@ func main() {
 		Supported:      platform.Supported,
 		LidSupported:   platform.LidSupported,
 		Log:            logger,
-		OnStatus: func(st sleep.Status) {
-			if app != nil {
-				app.Event.Emit(service.EventSleepStatus, st)
-			}
-		},
+		OnStatus:       func(st sleep.Status) { emit(service.EventSleepStatus, st) },
 	})
 	deps := &service.Deps{
 		DB:        db,
@@ -109,13 +122,10 @@ func main() {
 		Engine:    engine,
 		Scheduler: scheduler,
 		Sleep:     controller,
+		Pokemon:   companion,
 		Catalog:   catalog,
 		Log:       logger,
-		Emit: func(name string, payload any) {
-			if app != nil {
-				app.Event.Emit(name, payload)
-			}
-		},
+		Emit:      emit,
 	}
 
 	settings := service.NewSettingsService(deps)
@@ -132,10 +142,12 @@ func main() {
 			application.NewService(service.NewMetaService(deps)),
 			application.NewService(settings),
 			application.NewService(sleepSvc),
+			application.NewService(service.NewPokemonService(deps)),
 			application.NewService(service.NewSyncService(deps)),
 		},
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
+			Handler:    application.AssetFileServerFS(assets),
+			Middleware: companion.SpriteMiddleware,
 		},
 		Server: application.ServerOptions{
 			Host: cfg.Snapshot().ServerHost,
@@ -149,6 +161,12 @@ func main() {
 		},
 	})
 	engine.SetEmitter(deps.Emit)
+	// A finished scan has written every token it found, so this is when they are credited.
+	app.Event.On(service.EventSyncDone, func(*application.CustomEvent) {
+		if err := companion.Refresh(context.Background()); err != nil {
+			logger.Warn("cannot credit usage to the companion", "error", err)
+		}
+	})
 	if err := configureUpdater(app, deps); err != nil {
 		logger.Error("cannot configure updater", "version", version.Version, "error", err)
 		os.Exit(1)
@@ -172,6 +190,15 @@ func main() {
 		logger.Error("application exited", "version", version.Version, "error", err)
 		os.Exit(1)
 	}
+}
+
+// pokeTokenBarSave is where PokeTokenBar keeps its progress, empty when that is unknown.
+func pokeTokenBarSave() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "PokeTokenBar", "companion-state.json")
 }
 
 // applyPersistedSettings pushes the stored settings into the running configuration.

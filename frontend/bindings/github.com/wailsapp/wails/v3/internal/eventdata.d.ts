@@ -7,6 +7,9 @@ import type { Events } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import type * as pokemon$0 from "../../../../vietlubu/agents-dashboard/internal/pokemon/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import type * as service$0 from "../../../../vietlubu/agents-dashboard/internal/service/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -23,6 +26,8 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "app:update": service$0.UpdateStatus;
             "data:changed": sync$0.DataChangedEvent;
+            "pokemon:changed": pokemon$0.ChangedEvent;
+            "pokemon:moment": pokemon$0.Event;
             "pricing:synced": service$0.PricingSyncedPayload;
             "settings:saved": store$0.Settings;
             "sleep:status": sleep$0.Status;

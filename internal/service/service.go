@@ -14,6 +14,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/updater"
 
 	"github.com/vietlubu/agents-dashboard/internal/config"
+	"github.com/vietlubu/agents-dashboard/internal/pokemon"
 	"github.com/vietlubu/agents-dashboard/internal/pricing"
 	"github.com/vietlubu/agents-dashboard/internal/sleep"
 	"github.com/vietlubu/agents-dashboard/internal/store"
@@ -24,15 +25,17 @@ import (
 // Event names emitted to the frontend. They are registered in main so the generated
 // TypeScript API is typed per event.
 const (
-	EventSyncState     = syncengine.EventState
-	EventSyncProgress  = syncengine.EventProgress
-	EventSyncDone      = syncengine.EventDone
-	EventSyncError     = syncengine.EventError
-	EventDataChanged   = syncengine.EventData
-	EventPricingSynced = "pricing:synced"
-	EventSettingsSaved = "settings:saved"
-	EventAppUpdate     = "app:update"
-	EventSleepStatus   = "sleep:status"
+	EventSyncState      = syncengine.EventState
+	EventSyncProgress   = syncengine.EventProgress
+	EventSyncDone       = syncengine.EventDone
+	EventSyncError      = syncengine.EventError
+	EventDataChanged    = syncengine.EventData
+	EventPricingSynced  = "pricing:synced"
+	EventSettingsSaved  = "settings:saved"
+	EventAppUpdate      = "app:update"
+	EventSleepStatus    = "sleep:status"
+	EventPokemonChanged = pokemon.EventNameChanged
+	EventPokemonMoment  = pokemon.EventNameMoment
 )
 
 // Deps is what every service needs. One instance is shared so all services see the same
@@ -43,6 +46,7 @@ type Deps struct {
 	Engine                *syncengine.Engine
 	Scheduler             *syncengine.Scheduler
 	Sleep                 *sleep.Controller
+	Pokemon               *pokemon.Companion
 	Catalog               *pricing.Catalog
 	Log                   *slog.Logger
 	Emit                  func(name string, payload any)
@@ -114,6 +118,9 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 	}
 	if deps.Sleep != nil {
 		deps.Sleep.Start(ctx)
+	}
+	if deps.Pokemon != nil {
+		deps.Pokemon.Start(ctx)
 	}
 	if deps.Cfg != nil {
 		go s.autoSyncPrices(ctx)
