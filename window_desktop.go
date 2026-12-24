@@ -57,6 +57,9 @@ const trayRefreshTick = 30 * time.Second
 // trayHiddenTick is how often a paused icon animation checks whether it can be seen again.
 const trayHiddenTick = 500 * time.Millisecond
 
+// trayFrameMin caps the menu-bar animation at ten pictures a second; some sprites run at twenty.
+const trayFrameMin = 100 * time.Millisecond
+
 // trayLabels are the menu-bar strings for one locale. The tray lives in Go, outside the
 // Vue i18n bundle, so it carries its own small table and follows settings.locale.
 type trayLabels struct {
@@ -235,10 +238,10 @@ type tray struct {
 	nextFrame *time.Timer
 }
 
-// setupTray creates the menu bar (desktop builds only). A duplicate registration would
-// error, so it is created exactly once from main.
-func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *service.SleepService, companion *pokemon.Companion) {
-	t := &tray{app: app, sleepSvc: sleepSvc, setSvc: setSvc, companion: companion,
+// setupTray creates the menu bar and the status file other menu bars read (desktop builds
+// only). A duplicate registration would error, so it is created exactly once from main.
+func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *service.SleepService, deps *service.Deps) {
+	t := &tray{app: app, sleepSvc: sleepSvc, setSvc: setSvc, companion: deps.Pokemon,
 		refreshKick: make(chan struct{}, 1), stop: make(chan struct{})}
 	t.locale = t.localeOf()
 	t.labels = trayLabelsFor(t.locale)
@@ -334,6 +337,7 @@ func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *
 
 	t.refresh()
 	go t.loop()
+	startStatusFile(app, deps)
 }
 
 // openWindow brings the window back from the menu bar, restoring the Dock icon first.
@@ -393,7 +397,11 @@ func (t *tray) refreshIcon() {
 	if key != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		if frames, err = t.companion.TrayFrames(ctx, animated); err != nil {
+		minDelay := time.Duration(0)
+		if animated {
+			minDelay = trayFrameMin
+		}
+		if frames, err = t.companion.TrayFrames(ctx, minDelay, 0); err != nil {
 			return
 		}
 		if dockPNG, err = t.companion.IconPNG(ctx, 512); err != nil {

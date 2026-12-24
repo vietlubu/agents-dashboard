@@ -98,4 +98,10 @@ func installWindowCloseBehavior(window *application.WebviewWindow) {
 		setDockIconVisible(false)
 		window.Hide()
 	})
+	// `open -a` (the SketchyBar item) only reaches a running app as a reopen. Wails' own reopen
+	// handler shows hidden windows but leaves an accessory app without its Dock tile; both only
+	// show, so running after or before it is harmless.
+	application.Get().Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) {
+		openWindow()
+	})
 }

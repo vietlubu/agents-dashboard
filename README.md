@@ -260,6 +260,14 @@ menu bar restores the Dock icon and brings the window back; the app only exits t
 tray's **Quit** or Cmd+Q. On Windows and Linux closing the window keeps its usual behaviour
 (quit on the last window).
 
+### Status file
+
+While it runs, the desktop app keeps `status.json` in the data directory for other status bars
+(SketchyBar, for example): today's tokens, cost and top harnesses, the number of active sessions,
+the Pokémon being raised and the paths of its sprite frames. It is replaced after every scan and
+at least every 30 seconds, and removed on quit. Treat an `updatedAt` older than five minutes as
+"not running". `sprite` is `null` when the Pokémon icon is switched off.
+
 ## CLI scan report
 
 ```bash

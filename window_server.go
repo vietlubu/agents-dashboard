@@ -3,7 +3,6 @@
 package main
 
 import (
-	"github.com/vietlubu/agents-dashboard/internal/pokemon"
 	"github.com/vietlubu/agents-dashboard/internal/service"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -14,7 +13,7 @@ import (
 func openMainWindow(*application.App) {}
 
 // setupTray does nothing in server mode: a headless server has no menu bar.
-func setupTray(*application.App, *service.SettingsService, *service.SleepService, *pokemon.Companion) {
+func setupTray(*application.App, *service.SettingsService, *service.SleepService, *service.Deps) {
 }
 
 // configureUpdater never initializes the desktop engine or requests an update feed.

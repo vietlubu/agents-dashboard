@@ -216,6 +216,7 @@ it touched and commit them in the same turn — never leave finished work sittin
 | `internal/sync/scheduler.go` | idle/burst adaptive loop, `TriggerNow` |
 | `internal/config/config.go` | env keys + defaults, `Mutable`, `Snapshot/Apply`, `Warnings` |
 | `window_desktop.go` | desktop window + the menu-bar tray (build-tagged `!server`); the tray polls the sleep status and today's all-token totals, and carries the sleep-now/display/screensaver actions |
+| `statusfile_desktop.go` | writes `<Home>/status.json` + `pokemon/icons/` for external status bars (the user's SketchyBar item reads it); changing a field's meaning needs a `version` bump |
 | `windowclose_{darwin,other}.go` | macOS close-to-menu-bar: cancels `WindowClosing`, hides the window and switches to the accessory activation policy (no Dock icon) via cgo; no-op elsewhere |
 | `frontend/src/api/sync.ts` | `EVENTS` map mirroring Go event names |
 | `frontend/src/composables/useLiveQuery.ts` | the only data-fetch pattern in views |

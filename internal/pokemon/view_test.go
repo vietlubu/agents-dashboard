@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestViewKeepsTheDisguise(t *testing.T) {
@@ -54,14 +55,18 @@ func TestSquareIcon(t *testing.T) {
 			src.Set(x, y, red)
 		}
 	}
-	if small := squareIcon(src, opaqueBounds(src), 0); small.Bounds().Dx() != 20 || opaqueBounds(small) != image.Rect(0, 5, 20, 15) {
+	if small := squareIcon(src, opaqueBounds(src), 0, 0); small.Bounds().Dx() != 20 || opaqueBounds(small) != image.Rect(0, 5, 20, 15) {
 		t.Errorf("tray icon: %v holding %v", small.Bounds(), opaqueBounds(small))
 	}
-	big := squareIcon(src, opaqueBounds(src), 512) // 409 usable pixels hold a scale of 20
+	// 41 pixels a side need a whole factor of 3, so no pixel is smeared across two.
+	if bar := squareIcon(src, opaqueBounds(src), 0, 41); bar.Bounds().Dx() != 60 || opaqueBounds(bar) != image.Rect(0, 15, 60, 45) {
+		t.Errorf("status bar icon: %v holding %v", bar.Bounds(), opaqueBounds(bar))
+	}
+	big := squareIcon(src, opaqueBounds(src), 512, 0) // 409 usable pixels hold a scale of 20
 	if got := opaqueBounds(big); big.Bounds().Dx() != 512 || got != image.Rect(56, 156, 456, 356) {
 		t.Errorf("dock icon: %v holding %v", big.Bounds(), got)
 	}
-	if empty := squareIcon(image.NewNRGBA(image.Rect(0, 0, 4, 4)), image.Rectangle{}, 0); empty.Bounds().Dx() != 1 {
+	if empty := squareIcon(image.NewNRGBA(image.Rect(0, 0, 4, 4)), image.Rectangle{}, 0, 0); empty.Bounds().Dx() != 1 {
 		t.Errorf("an empty sprite gives %v", empty.Bounds())
 	}
 }
@@ -105,7 +110,7 @@ func TestTrayFrames(t *testing.T) {
 	}
 
 	f := open()
-	frames, err := f.TrayFrames(t.Context(), true)
+	frames, err := f.TrayFrames(t.Context(), 100*time.Millisecond, 0)
 	if err != nil || len(frames) != 3 {
 		t.Fatalf("%d frames, %v; want 3", len(frames), err)
 	}
@@ -116,15 +121,15 @@ func TestTrayFrames(t *testing.T) {
 		}
 		// Shared 5x1 crop centred in a 5x5 square: only the dot of frames 0, 2 and 4.
 		want := image.Rect(2*i, 2, 2*i+1, 3)
-		if img.Bounds().Dx() != 5 || opaqueBounds(img) != want || frame.Delay != trayFrameMin {
+		if img.Bounds().Dx() != 5 || opaqueBounds(img) != want || frame.Delay != 100*time.Millisecond {
 			t.Errorf("frame %d: %v holding %v for %v, want %v", i, img.Bounds(), opaqueBounds(img), frame.Delay, want)
 		}
 	}
-	if frames, err := f.TrayFrames(t.Context(), false); err != nil || len(frames) != 1 {
+	if frames, err := f.TrayFrames(t.Context(), 0, 0); err != nil || len(frames) != 1 {
 		t.Errorf("still icon: %d frames, %v", len(frames), err)
 	}
 	hasGIF = false
-	if frames, err := open().TrayFrames(t.Context(), true); err != nil || len(frames) != 1 {
+	if frames, err := open().TrayFrames(t.Context(), 100*time.Millisecond, 0); err != nil || len(frames) != 1 {
 		t.Errorf("a sprite without animation: %d frames, %v", len(frames), err)
 	}
 }
