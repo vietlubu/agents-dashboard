@@ -256,11 +256,13 @@ func (c *Companion) Import(content string) error {
 	if err != nil {
 		return err
 	}
-	return c.replaceState(st, "")
+	// PokeTokenBar keeps its difficulty outside the save, so its default is assumed.
+	return c.replaceState(st, defaultPercent, "")
 }
 
-// replaceState swaps the progress in, provided the current one could be backed up first.
-func (c *Companion) replaceState(st State, keepBackup string) error {
+// replaceState swaps the progress in, provided the current one could be backed up first. Growth
+// banked at another difficulty is repriced, or it would earn levels that are never taken back.
+func (c *Companion) replaceState(st State, growthPercent int, keepBackup string) error {
 	return c.mutate(func(g *game) error {
 		if err := c.writeBackup(keepBackup); err != nil {
 			return fmt.Errorf("back up the current progress: %w", err)
@@ -271,7 +273,9 @@ func (c *Companion) replaceState(st State, keepBackup string) error {
 			current.CandyWindowEpoch, current.CandyGrantTier)
 		st.CandyGrantTier = mergeTiers(st.CandyGrantTier, current.CandyGrantTier)
 		st.CandyFeatureSeeded = st.CandyFeatureSeeded || current.CandyFeatureSeeded
-		g.save.State = st
+		local := g.save.GrowthPercent
+		g.save.State, g.save.GrowthPercent = st, growthPercent
+		g.setGrowthPercent(local)
 		g.quiet = true
 		return nil
 	})
@@ -405,5 +409,5 @@ func (c *Companion) Restore(name string) error {
 	if err != nil {
 		return fmt.Errorf("read the backup: %w", err)
 	}
-	return c.replaceState(s.State, name)
+	return c.replaceState(s.State, s.GrowthPercent, name)
 }

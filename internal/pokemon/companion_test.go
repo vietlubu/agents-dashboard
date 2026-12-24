@@ -267,6 +267,10 @@ func TestImportReplacesAndRestoreBringsBack(t *testing.T) {
 	if len(s.State.Dex) != 2 || s.GrowthPercent != 50 || len(s.Ledger) == 0 {
 		t.Fatalf("after import: dex %d, growth %d, ledger %v", len(s.State.Dex), s.GrowthPercent, s.Ledger)
 	}
+	// 1000 tokens banked at 100% are worth 500 here, where everything costs half.
+	if m := s.State.Active; m.UsedAtStage != 500 || m.Profile.Level != 5 {
+		t.Errorf("growth banked at another difficulty: %d tokens, level %d", m.UsedAtStage, m.Profile.Level)
+	}
 	if tiers := s.State.CandyGrantTier; tiers["claude.fiveHour"] != 1 || tiers["claude.sevenDay"] != 1 {
 		t.Errorf("rewarded windows were forgotten: %v", tiers)
 	}
@@ -299,6 +303,25 @@ func TestImportReplacesAndRestoreBringsBack(t *testing.T) {
 	}
 	if names := f.backupNames(); len(names) != backupsToKeep+1 || names[len(names)-1] != oldest {
 		t.Errorf("backups after restore = %v", names)
+	}
+}
+
+func TestRestoreRepricesGrowthFromTheBackupsDifficulty(t *testing.T) {
+	f := openFixture(t)
+	if err := f.mutate(func(g *game) error { g.st().EggUsage = eggHatchTokens / 2; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Import(sampleRaw); err != nil { // backs the half-done egg up at 100%
+		t.Fatal(err)
+	}
+	if err := f.UpdateSettings(Settings{GrowthPercent: 10, ShopPercent: 100}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Restore(f.backupNames()[0]); err != nil {
+		t.Fatal(err)
+	}
+	if st := f.save.State; st.Active != nil || st.EggUsage != 250_000 || f.save.GrowthPercent != 10 {
+		t.Fatalf("a half-done egg came back as %d tokens, hatched %v, at %d%%", st.EggUsage, st.Active != nil, f.save.GrowthPercent)
 	}
 }
 
