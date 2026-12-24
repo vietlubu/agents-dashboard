@@ -7,11 +7,13 @@ import HeaderControls from "@/components/layout/HeaderControls.vue";
 import SyncStatusPill from "@/components/layout/SyncStatusPill.vue";
 import RangeControl from "@/components/layout/RangeControl.vue";
 import FilterBar from "@/components/layout/FilterBar.vue";
+import MomentToasts from "@/components/pokemon/MomentToasts.vue";
 import { useSettingsStore } from "@/stores/settings";
 import { useSyncStore } from "@/stores/sync";
 import { useFiltersStore } from "@/stores/filters";
 import { useUpdateStore } from "@/stores/update";
 import { useSleepStore } from "@/stores/sleep";
+import { usePokemonStore } from "@/stores/pokemon";
 import { applyTheme } from "@/lib/theme";
 
 const settings = useSettingsStore();
@@ -19,11 +21,12 @@ const sync = useSyncStore();
 const filters = useFiltersStore();
 const update = useUpdateStore();
 const sleep = useSleepStore();
+const pokemon = usePokemonStore();
 const { locale } = useI18n();
 const route = useRoute();
 
-// The range and filter bar are shared chrome on every data view; Settings does not use them.
-const showChrome = computed(() => route.path !== "/settings");
+// The range and filter bar are shared chrome on every data view; Settings and Pokémon do not use them.
+const showChrome = computed(() => !["/settings", "/pokemon"].includes(route.path));
 // The scan status belongs to the screen that configures scanning; the data views reload
 // themselves when the backend reports a write.
 const showSyncStatus = computed(() => route.path === "/settings");
@@ -31,6 +34,7 @@ const showSyncStatus = computed(() => route.path === "/settings");
 onMounted(async () => {
   update.start();
   sleep.start();
+  pokemon.start();
   settings.start();
   await settings.load();
   applyTheme(settings.theme);
@@ -48,6 +52,7 @@ onMounted(async () => {
 onUnmounted(() => {
   update.stop();
   sleep.stop();
+  pokemon.stop();
   settings.stop();
 });
 </script>
@@ -83,6 +88,7 @@ onUnmounted(() => {
 
       <RouterView />
     </main>
+    <MomentToasts />
   </div>
 </template>
 

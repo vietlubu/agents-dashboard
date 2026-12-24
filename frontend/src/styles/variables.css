@@ -27,6 +27,11 @@
   --series-7: #f778ba;
   --series-8: #8b949e;
 
+  --rarity-common: var(--series-8);
+  --rarity-uncommon: var(--series-2);
+  --rarity-rare: var(--series-1);
+  --rarity-legendary: var(--series-3);
+
   --heat-0: #16181f;
   --heat-1: #1d3a2a;
   --heat-2: #2b5c3f;

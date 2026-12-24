@@ -6,6 +6,7 @@
     "models": "Model",
     "events": "Sự kiện",
     "sessions": "Phiên",
+    "pokemon": "Pokémon",
     "settings": "Cài đặt"
   },
   "common": {
@@ -337,5 +338,200 @@
     "week": "Tuần",
     "month": "Tháng",
     "asDrawn": "đang vẽ theo: {bucket}"
+  },
+  "pokemon": {
+    "tabs": {
+      "home": "Nhà",
+      "dex": "Pokédex",
+      "log": "Nhật ký",
+      "bag": "Túi",
+      "shop": "Cửa hàng",
+      "settings": "Cài đặt"
+    },
+    "shiny": "Shiny",
+    "wallet": "Token tiêu được",
+    "lifetime": "Tổng token",
+    "shinyOdds": "Tỉ lệ shiny",
+    "count": "Số lượng",
+    "rarity": {
+      "common": "Thường",
+      "uncommon": "Ít gặp",
+      "rare": "Hiếm",
+      "legendary": "Huyền thoại"
+    },
+    "item": {
+      "rareCandy": "Rare Candy",
+      "mint": "Mint",
+      "shinyCharm": "Shiny Charm",
+      "egg": "Trứng Pokémon",
+      "egg-uncommon": "Trứng Ít gặp",
+      "egg-rare": "Trứng Hiếm"
+    },
+    "itemHint": {
+      "rareCandy": "Giúp Pokémon hiện tại lớn thêm 100M token.",
+      "mint": "Đổi nature của Pokémon hiện tại sang một nature khác, ngẫu nhiên.",
+      "shinyCharm": "Tăng tỉ lệ shiny của mọi quả trứng từ 1/64 lên 1/48, vĩnh viễn.",
+      "egg": "Một quả trứng mới, có thể nở ra bất kỳ Pokémon nào.",
+      "egg-uncommon": "Nở ra Pokémon từ Ít gặp trở lên.",
+      "egg-rare": "Nở ra Pokémon từ Hiếm trở lên."
+    },
+    "egg": {
+      "name": "Trứng Pokémon",
+      "guaranteed": "Từ {rarity} trở lên",
+      "hint": "Token các agent dùng từ giờ sẽ ấp trứng, rồi nuôi lớn Pokémon nở ra."
+    },
+    "home": {
+      "growth": "Tiến độ lớn",
+      "incubation": "Tiến độ ấp",
+      "line": "Chuỗi tiến hoá",
+      "mystery": "Chưa biết",
+      "toHatch": "còn {tokens} nữa để nở",
+      "toEvolve": "còn {tokens} nữa để tiến hoá",
+      "toGraduate": "còn {tokens} nữa để tốt nghiệp",
+      "boost": "Bạn từng nuôi dòng này nên nó lớn nhanh gấp 2.",
+      "collection": "Bộ sưu tập",
+      "recent": "Gần đây"
+    },
+    "dex": {
+      "national": "Tất cả",
+      "regions": "Vùng",
+      "search": "Tên hoặc số",
+      "anyRarity": "Mọi độ hiếm",
+      "sortBy": "Sắp xếp theo",
+      "sort": {
+        "number": "Số",
+        "name": "Tên",
+        "rarity": "Độ hiếm"
+      },
+      "shinyOnly": "Chỉ shiny",
+      "forms": "{n}/{total} dạng",
+      "empty": "Ấp nở quả trứng đầu tiên để bắt đầu Pokédex.",
+      "noMatch": "Không có Pokémon nào khớp bộ lọc."
+    },
+    "badge": {
+      "region": "Đủ {region}",
+      "regionShiny": "Đủ {region} bản shiny",
+      "unown": "Đủ mọi chữ Unown",
+      "national": "Đủ Pokédex toàn quốc",
+      "nationalShiny": "Đủ Pokédex toàn quốc bản shiny"
+    },
+    "log": {
+      "name": "Pokémon",
+      "rarity": "Độ hiếm",
+      "nature": "Nature",
+      "level": "Level",
+      "date": "Ngày",
+      "status": "Trạng thái",
+      "raising": "Đang nuôi",
+      "graduated": "Tốt nghiệp",
+      "released": "Đã thả",
+      "empty": "Pokémon đã tốt nghiệp hoặc được thả sẽ hiện ở đây."
+    },
+    "species": {
+      "normal": "Thường",
+      "form": "Dạng",
+      "baseStats": "Chỉ số gốc",
+      "individuals": "Pokémon của bạn",
+      "ability": "Ability",
+      "hidden": "ẩn",
+      "moves": "Move",
+      "passedThrough": "Pokémon của bạn đã tiến hoá qua dạng này. Mở dạng cuối để xem chúng."
+    },
+    "stat": {
+      "hp": "HP",
+      "attack": "Tấn công",
+      "defense": "Phòng thủ",
+      "special-attack": "T.công ĐB",
+      "special-defense": "P.thủ ĐB",
+      "speed": "Tốc độ"
+    },
+    "gender": {
+      "male": "Đực",
+      "female": "Cái",
+      "genderless": "Vô tính"
+    },
+    "bag": {
+      "empty": "Túi đang trống.",
+      "toShop": "Tới cửa hàng",
+      "use": "Dùng",
+      "alwaysOn": "Luôn có tác dụng",
+      "needsPokemon": "Dùng được sau khi trứng nở.",
+      "confirmCandy": "Dùng {count} Rare Candy?",
+      "confirmMint": "Dùng một Mint? Nature sẽ thay đổi.",
+      "willGrow": "Lớn thêm, chưa tiến hoá.",
+      "willEvolve": "Sẽ tiến hoá, dư {tokens} chuyển sang dạng mới.",
+      "willGraduate": "Sẽ tốt nghiệp và trứng mới tới.",
+      "discards": "{tokens} vượt mức tốt nghiệp sẽ mất."
+    },
+    "limits": {
+      "title": "Rare Candy miễn phí",
+      "hint": "Dùng hết một limit chính thức thì được tặng Rare Candy: limit phiên 1 viên, limit tuần 5 viên.",
+      "enable": "Đọc limit Claude và Codex của tôi",
+      "access": "Tính năng này đọc đăng nhập Claude Code trong Keychain và hỏi Codex CLI. Token chỉ được gửi tới api.anthropic.com.",
+      "session": "Limit phiên",
+      "weekly": "Limit tuần",
+      "resets": "reset lúc {time}",
+      "checked": "đọc lúc {time}",
+      "reading": "Đang đọc…",
+      "none": "Chưa có limit nào.",
+      "error": {
+        "not-signed-in": "Chưa đăng nhập",
+        "expired": "Đăng nhập hết hạn. Hãy mở Claude Code một lần",
+        "denied": "Keychain từ chối. Bấm Làm mới để thử lại",
+        "not-installed": "Không tìm thấy CLI",
+        "rate-limited": "Hỏi quá nhiều, đang chờ",
+        "unavailable": "Hiện không đọc được"
+      }
+    },
+    "shop": {
+      "hint": "Mọi token các agent dùng cũng tiêu được ở đây. Mua đồ không làm chậm tiến độ lớn.",
+      "buy": "Mua",
+      "have": "Có {count} trong túi",
+      "owned": "Bạn đã có món này. Nó luôn có tác dụng.",
+      "tooExpensive": "Chưa đủ token.",
+      "eggWaiting": "Bạn đang có trứng chưa nở.",
+      "releases": "Sẽ thả {name}. Nó vẫn ở trong Pokédex, chỉ mất tiến độ.",
+      "confirm": "Tiêu {tokens} token?",
+      "confirmEgg": "Thả {name} và tiêu {tokens} token?",
+      "confirmPrecious": "{name} rất khó gặp lại. Vẫn thả?",
+      "releaseAndBuy": "Thả và mua"
+    },
+    "settings": {
+      "difficulty": "Độ khó",
+      "difficultyHint": "100% là mức thường. Thấp hơn thì nhanh và rẻ hơn.",
+      "growth": "Token cần để lớn (%)",
+      "shop": "Giá cửa hàng (%)",
+      "spriteIcon": "Dùng Pokémon làm icon ở menu bar và Dock",
+      "spriteIconHint": "chỉ có ở app desktop"
+    },
+    "import": {
+      "title": "Import từ PokeTokenBar",
+      "hint": "Thay thế tiến trình đang có. Tiến trình hiện tại được backup trước.",
+      "useLocal": "Dùng save trên máy này",
+      "pickFile": "Chọn file save",
+      "done": "Đã import tiến trình.",
+      "current": "Hiện tại",
+      "incoming": "Sau khi import",
+      "individuals": "Số mục nhật ký",
+      "skipped": "Mục hỏng bị bỏ qua",
+      "replace": "Thay thế tiến trình",
+      "confirm": "Thay thế toàn bộ cột “Hiện tại”?"
+    },
+    "backup": {
+      "title": "Backup",
+      "hint": "Tạo trước mỗi lần import và khôi phục. Giữ 5 bản mới nhất.",
+      "empty": "Chưa có backup.",
+      "restore": "Khôi phục",
+      "confirm": "Thay tiến trình hiện tại bằng backup này?"
+    },
+    "moment": {
+      "hatch": "{name} đã nở!",
+      "hatchShiny": "{name} shiny đã nở!",
+      "evolve": "{from} đã tiến hoá thành {name}!",
+      "graduate": "{name} đã tốt nghiệp. Trứng mới vừa tới.",
+      "ditto": "Tưởng là {from}, hoá ra là Ditto!",
+      "candy": "Chạm trần limit {provider}: +{count} Rare Candy",
+      "badge": "Huy hiệu mới: {badge}"
+    }
   }
 }

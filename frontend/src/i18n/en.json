@@ -6,6 +6,7 @@
     "models": "Models",
     "events": "Events",
     "sessions": "Sessions",
+    "pokemon": "Pokémon",
     "settings": "Settings"
   },
   "common": {
@@ -337,5 +338,200 @@
     "week": "Week",
     "month": "Month",
     "asDrawn": "as drawn: {bucket}"
+  },
+  "pokemon": {
+    "tabs": {
+      "home": "Home",
+      "dex": "Pokédex",
+      "log": "Catch log",
+      "bag": "Bag",
+      "shop": "Shop",
+      "settings": "Settings"
+    },
+    "shiny": "Shiny",
+    "wallet": "Tokens to spend",
+    "lifetime": "Tokens in total",
+    "shinyOdds": "Shiny odds",
+    "count": "Quantity",
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "legendary": "Legendary"
+    },
+    "item": {
+      "rareCandy": "Rare Candy",
+      "mint": "Mint",
+      "shinyCharm": "Shiny Charm",
+      "egg": "Pokémon Egg",
+      "egg-uncommon": "Uncommon Egg",
+      "egg-rare": "Rare Egg"
+    },
+    "itemHint": {
+      "rareCandy": "Grows the current Pokémon by 100M tokens.",
+      "mint": "Changes the current Pokémon's nature to another one at random.",
+      "shinyCharm": "Raises the shiny odds of every egg from 1/64 to 1/48, for good.",
+      "egg": "A new egg with any Pokémon inside.",
+      "egg-uncommon": "Hatches a Pokémon that is Uncommon or better.",
+      "egg-rare": "Hatches a Pokémon that is Rare or better."
+    },
+    "egg": {
+      "name": "Pokémon Egg",
+      "guaranteed": "{rarity} or better",
+      "hint": "Tokens your agents use from now on hatch the egg, then grow what comes out."
+    },
+    "home": {
+      "growth": "Growth",
+      "incubation": "Incubation",
+      "line": "Evolution line",
+      "mystery": "Unknown",
+      "toHatch": "{tokens} to hatch",
+      "toEvolve": "{tokens} to evolve",
+      "toGraduate": "{tokens} to graduate",
+      "boost": "You raised this line before, so it grows twice as fast.",
+      "collection": "Collection",
+      "recent": "Latest"
+    },
+    "dex": {
+      "national": "All",
+      "regions": "Regions",
+      "search": "Name or number",
+      "anyRarity": "Any rarity",
+      "sortBy": "Sort by",
+      "sort": {
+        "number": "Number",
+        "name": "Name",
+        "rarity": "Rarity"
+      },
+      "shinyOnly": "Shiny only",
+      "forms": "{n}/{total} forms",
+      "empty": "Hatch your first egg to start the Pokédex.",
+      "noMatch": "No Pokémon matches these filters."
+    },
+    "badge": {
+      "region": "{region} complete",
+      "regionShiny": "{region} complete in shiny",
+      "unown": "Every Unown letter",
+      "national": "National Pokédex complete",
+      "nationalShiny": "National Pokédex complete in shiny"
+    },
+    "log": {
+      "name": "Pokémon",
+      "rarity": "Rarity",
+      "nature": "Nature",
+      "level": "Level",
+      "date": "Date",
+      "status": "Status",
+      "raising": "Raising",
+      "graduated": "Graduated",
+      "released": "Released",
+      "empty": "Pokémon you graduate or release appear here."
+    },
+    "species": {
+      "normal": "Normal",
+      "form": "Form",
+      "baseStats": "Base stats",
+      "individuals": "Your Pokémon",
+      "ability": "Ability",
+      "hidden": "hidden",
+      "moves": "Moves",
+      "passedThrough": "Yours evolved past this form. Open their final form to see them."
+    },
+    "stat": {
+      "hp": "HP",
+      "attack": "Attack",
+      "defense": "Defense",
+      "special-attack": "Sp. Atk",
+      "special-defense": "Sp. Def",
+      "speed": "Speed"
+    },
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "genderless": "Genderless"
+    },
+    "bag": {
+      "empty": "Your bag is empty.",
+      "toShop": "Go to the shop",
+      "use": "Use",
+      "alwaysOn": "Always on",
+      "needsPokemon": "Usable once the egg has hatched.",
+      "confirmCandy": "Use {count} Rare Candy?",
+      "confirmMint": "Use a Mint? The nature will change.",
+      "willGrow": "Keeps growing, no evolution yet.",
+      "willEvolve": "Evolves, with {tokens} carried over.",
+      "willGraduate": "Graduates, and a new egg arrives.",
+      "discards": "{tokens} beyond graduation is lost."
+    },
+    "limits": {
+      "title": "Free Rare Candy",
+      "hint": "Use up an official limit and you get Rare Candy: 1 for a session limit, 5 for a weekly one.",
+      "enable": "Read my Claude and Codex limits",
+      "access": "This reads the Claude Code sign-in from the Keychain and asks the Codex CLI. The token is only ever sent to api.anthropic.com.",
+      "session": "Session limit",
+      "weekly": "Weekly limit",
+      "resets": "resets {time}",
+      "checked": "read {time}",
+      "reading": "Reading…",
+      "none": "No limits reported yet.",
+      "error": {
+        "not-signed-in": "Not signed in",
+        "expired": "Sign-in expired. Open Claude Code once",
+        "denied": "Keychain access denied. Refresh to try again",
+        "not-installed": "CLI not found",
+        "rate-limited": "Asked too often, waiting",
+        "unavailable": "Unavailable right now"
+      }
+    },
+    "shop": {
+      "hint": "Every token your agents use can also be spent here. Spending never slows growth.",
+      "buy": "Buy",
+      "have": "{count} in the bag",
+      "owned": "You already own it. It is always on.",
+      "tooExpensive": "Not enough tokens yet.",
+      "eggWaiting": "You already have an egg to hatch.",
+      "releases": "Releases {name}. It stays in the Pokédex; only its progress is lost.",
+      "confirm": "Spend {tokens} tokens?",
+      "confirmEgg": "Release {name} and spend {tokens} tokens?",
+      "confirmPrecious": "{name} is hard to find again. Release it anyway?",
+      "releaseAndBuy": "Release and buy"
+    },
+    "settings": {
+      "difficulty": "Difficulty",
+      "difficultyHint": "100% is the normal game. Lower is faster and cheaper.",
+      "growth": "Tokens needed to grow (%)",
+      "shop": "Shop prices (%)",
+      "spriteIcon": "Show the Pokémon as the menu bar and Dock icon",
+      "spriteIconHint": "desktop app only"
+    },
+    "import": {
+      "title": "Import from PokeTokenBar",
+      "hint": "Replaces your progress here. The current progress is backed up first.",
+      "useLocal": "Use the save on this machine",
+      "pickFile": "Choose a save file",
+      "done": "Progress imported.",
+      "current": "Now",
+      "incoming": "After import",
+      "individuals": "Catch log entries",
+      "skipped": "Damaged entries left out",
+      "replace": "Replace progress",
+      "confirm": "Replace everything shown under “Now”?"
+    },
+    "backup": {
+      "title": "Backups",
+      "hint": "Made before every import and restore. The newest five are kept.",
+      "empty": "No backups yet.",
+      "restore": "Restore",
+      "confirm": "Replace the current progress with this backup?"
+    },
+    "moment": {
+      "hatch": "{name} hatched!",
+      "hatchShiny": "A shiny {name} hatched!",
+      "evolve": "{from} evolved into {name}!",
+      "graduate": "{name} graduated. A new egg has arrived.",
+      "ditto": "You thought it was {from}. It was Ditto!",
+      "candy": "You maxed out a {provider} limit: +{count} Rare Candy",
+      "badge": "New badge: {badge}"
+    }
   }
 }

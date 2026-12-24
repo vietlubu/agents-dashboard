@@ -411,3 +411,25 @@ th.right {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* Pokémon rarity: the class sets the colour, whatever is inside uses --rarity. */
+.rarity-common {
+  --rarity: var(--rarity-common);
+}
+
+.rarity-uncommon {
+  --rarity: var(--rarity-uncommon);
+}
+
+.rarity-rare {
+  --rarity: var(--rarity-rare);
+}
+
+.rarity-legendary {
+  --rarity: var(--rarity-legendary);
+}
+
+.tag-rarity {
+  border-color: var(--rarity);
+  color: var(--rarity);
+}
