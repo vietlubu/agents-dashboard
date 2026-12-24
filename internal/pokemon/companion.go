@@ -50,6 +50,11 @@ type Companion struct {
 	mu      sync.Mutex
 	save    *save
 	loadErr error // the state file exists but cannot be read; it must not be overwritten
+
+	pollMu      sync.Mutex // one limit reading at a time; taken before mu
+	providers   []*limitProvider
+	polledAt    time.Time
+	polledUsage int64
 }
 
 // Open loads the saved progress, or starts with a new egg.
@@ -57,7 +62,7 @@ func Open(deps Deps) *Companion {
 	if deps.Log == nil {
 		deps.Log = slog.Default()
 	}
-	c := &Companion{deps: deps, roll: rand.Uint64, now: time.Now}
+	c := &Companion{deps: deps, roll: rand.Uint64, now: time.Now, providers: newLimitProviders()}
 	c.load()
 	return c
 }

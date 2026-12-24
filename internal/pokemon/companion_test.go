@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -19,6 +20,8 @@ type fixture struct {
 	db     *store.DB
 	events []string
 	clock  time.Time
+
+	pollCount sync.Mutex
 }
 
 func openFixture(t *testing.T) *fixture {
