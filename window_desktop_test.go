@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/vietlubu/agents-dashboard/internal/config"
+	"github.com/vietlubu/agents-dashboard/internal/pokemon"
 	"github.com/vietlubu/agents-dashboard/internal/sleep"
 )
 
@@ -19,6 +20,20 @@ func TestTrayMediaStatus(t *testing.T) {
 		st := sleep.Status{Mode: config.SleepModeAgent, Supported: true, Detail: "media", Media: true, MediaSource: "audio output"}
 		if got := tray.statusText(st, false); got != labels.stMedia {
 			t.Fatalf("%s media status = %q, want %q", locale, got, labels.stMedia)
+		}
+	}
+}
+
+func TestTrayCompanionLabel(t *testing.T) {
+	mon := pokemon.TrayState{Name: "Spearow", Level: 12, Percent: 22}
+	egg := pokemon.TrayState{Egg: true, Percent: 45}
+	for locale, want := range map[string][2]string{
+		"en": {"Pokémon: Spearow Lv.12 · 22%", "Pokémon: Egg 45%"},
+		"vi": {"Pokémon: Spearow Lv.12 · 22%", "Pokémon: Trứng 45%"},
+	} {
+		l := trayLabelsFor(locale)
+		if got := [2]string{companionLabel(mon, l), companionLabel(egg, l)}; got != want {
+			t.Errorf("%s labels = %q, want %q", locale, got, want)
 		}
 	}
 }

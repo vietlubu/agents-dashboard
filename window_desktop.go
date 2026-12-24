@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"image"
 	"image/color"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"github.com/vietlubu/agents-dashboard/internal/config"
+	"github.com/vietlubu/agents-dashboard/internal/pokemon"
 	"github.com/vietlubu/agents-dashboard/internal/service"
 	"github.com/vietlubu/agents-dashboard/internal/sleep"
 	"github.com/vietlubu/agents-dashboard/internal/store"
@@ -59,6 +61,7 @@ type trayLabels struct {
 	system, display, lid, restore               string
 	sleepNow, dispNow, screensaver              string
 	usage, total, input, cache, output          string
+	egg                                         string
 	status, show, quit                          string
 	confirmTitle, confirmMsg                    string
 	confirmSleep, confirmCancel                 string
@@ -92,6 +95,7 @@ func trayLabelsFor(locale string) trayLabels {
 			input:         "Input: ",
 			cache:         "Input cache: ",
 			output:        "Output: ",
+			egg:           "Trứng",
 			status:        "Tr\u1ea1ng th\u00e1i: ",
 			show:          "M\u1edf Dashboard",
 			quit:          "Tho\u00e1t",
@@ -143,6 +147,7 @@ func trayLabelsFor(locale string) trayLabels {
 		input:         "Input: ",
 		cache:         "Input cache: ",
 		output:        "Output: ",
+		egg:           "Egg",
 		status:        "Status: ",
 		show:          "Open Dashboard",
 		quit:          "Quit",
@@ -177,16 +182,18 @@ func trayLabelsFor(locale string) trayLabels {
 	}
 }
 
-// tray owns the menu-bar status item: the sleep toggles and today's usage. macOS shows it
-// in the menu bar; Windows in the notification area; Linux in the app indicator when a
-// tray host is present.
+// tray owns the menu-bar status item: the sleep toggles, the Pokémon companion and today's
+// usage. macOS shows it in the menu bar; Windows in the notification area; Linux in the app
+// indicator when a tray host is present.
 type tray struct {
-	app      *application.App
-	sleepSvc *service.SleepService
-	setSvc   *service.SettingsService
+	app       *application.App
+	sleepSvc  *service.SleepService
+	setSvc    *service.SettingsService
+	companion *pokemon.Companion
 
 	item  *application.SystemTray
 	title *application.MenuItem
+	mon   *application.MenuItem
 	usage *application.Menu
 	show  *application.MenuItem
 	quit  *application.MenuItem
@@ -214,14 +221,15 @@ type tray struct {
 
 	locale      string
 	labels      trayLabels
+	iconKey     string // sprite shown now, empty for the default icon; used by loop only
 	refreshKick chan struct{}
 	stop        chan struct{}
 }
 
 // setupTray creates the menu bar (desktop builds only). A duplicate registration would
 // error, so it is created exactly once from main.
-func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *service.SleepService) {
-	t := &tray{app: app, sleepSvc: sleepSvc, setSvc: setSvc,
+func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *service.SleepService, companion *pokemon.Companion) {
+	t := &tray{app: app, sleepSvc: sleepSvc, setSvc: setSvc, companion: companion,
 		refreshKick: make(chan struct{}, 1), stop: make(chan struct{})}
 	t.locale = t.localeOf()
 	t.labels = trayLabelsFor(t.locale)
@@ -274,6 +282,13 @@ func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *
 	t.screensaver.OnClick(func(*application.Context) { t.startScreensaver() })
 
 	menu.AddSeparator()
+	t.mon = menu.Add("Pokémon")
+	t.mon.OnClick(func(*application.Context) {
+		openWindow()
+		if mainWindow != nil {
+			mainWindow.ExecJS("window.location.hash = '#/pokemon'")
+		}
+	})
 	t.usage = menu.AddSubmenu(l.usage)
 	t.total = t.usage.Add(l.total + "-")
 	t.input = t.usage.Add(l.input + "-")
@@ -287,28 +302,24 @@ func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *
 	t.status = menu.Add(l.status + "-")
 	t.status.SetEnabled(false)
 	t.show = menu.Add(l.show)
-	t.show.OnClick(func(*application.Context) {
-		if mainWindow != nil {
-			// Reopen from the menu bar: restore the Dock icon, then bring the window back.
-			setDockIconVisible(true)
-			mainWindow.Show().Focus()
-		}
-	})
+	t.show.OnClick(func(*application.Context) { openWindow() })
 	menu.AddSeparator()
 	t.quit = menu.Add(l.quit)
 	t.quit.OnClick(func(*application.Context) { t.app.Quit() })
 
 	t.item = t.app.SystemTray.New()
 	if icon := trayIcon(); len(icon) > 0 {
-		t.item.SetTemplateIcon(icon)
+		t.item.SetIcon(icon)
 	}
 	t.item.SetMenu(menu)
 
 	settingsOff := app.Event.On(service.EventSettingsSaved, func(*application.CustomEvent) { t.requestRefresh() })
 	sleepOff := app.Event.On(service.EventSleepStatus, func(*application.CustomEvent) { t.requestRefresh() })
+	pokemonOff := app.Event.On(service.EventPokemonChanged, func(*application.CustomEvent) { t.requestRefresh() })
 	app.OnShutdown(func() {
 		settingsOff()
 		sleepOff()
+		pokemonOff()
 		close(t.stop)
 	})
 
@@ -316,10 +327,20 @@ func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *
 	go t.loop()
 }
 
+// openWindow brings the window back from the menu bar, restoring the Dock icon first.
+func openWindow() {
+	if mainWindow != nil {
+		setDockIconVisible(true)
+		mainWindow.Show().Focus()
+	}
+}
+
 func (t *tray) loop() {
 	ticker := time.NewTicker(trayRefreshTick)
 	defer ticker.Stop()
 	for {
+		// Here rather than in setupTray: the first sprite may have to be downloaded.
+		t.refreshIcon()
 		select {
 		case <-ticker.C:
 			t.refresh()
@@ -329,6 +350,49 @@ func (t *tray) loop() {
 			return
 		}
 	}
+}
+
+// refreshIcon shows the companion's sprite as the menu-bar and Dock icon, or the default icons
+// when that is switched off. A sprite that cannot be loaded leaves the icons as they are, and
+// the next tick tries again.
+func (t *tray) refreshIcon() {
+	st, err := t.companion.TrayState()
+	if err != nil {
+		return
+	}
+	key := ""
+	if st.SpriteIcon {
+		key = st.IconKey
+	}
+	if key == t.iconKey {
+		return
+	}
+	var trayPNG, dockPNG []byte
+	if key == "" {
+		trayPNG = trayIcon()
+	} else {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if trayPNG, err = t.companion.IconPNG(ctx, 0); err != nil {
+			return
+		}
+		if dockPNG, err = t.companion.IconPNG(ctx, 512); err != nil {
+			return
+		}
+	}
+	if len(trayPNG) > 0 {
+		t.item.SetIcon(trayPNG)
+	}
+	setDockIcon(dockPNG)
+	t.iconKey = key
+}
+
+// companionLabel is the menu line about the companion.
+func companionLabel(st pokemon.TrayState, l trayLabels) string {
+	if st.Egg {
+		return fmt.Sprintf("Pokémon: %s %d%%", l.egg, st.Percent)
+	}
+	return fmt.Sprintf("Pokémon: %s Lv.%d · %d%%", st.Name, st.Level, st.Percent)
 }
 
 func (t *tray) requestRefresh() {
@@ -494,6 +558,9 @@ func (t *tray) refresh() {
 	t.lidGuardianWarning.SetLabel(l.lidGuardianWarning)
 	t.restore.SetEnabled(st.Clamshell)
 	t.status.SetLabel(l.status + t.statusText(st, s != nil && s.PreventLidClosedSleep))
+	if companion, err := t.companion.TrayState(); err == nil {
+		t.mon.SetLabel(companionLabel(companion, l))
+	}
 
 	tot, err := t.sleepSvc.Today()
 	if err != nil {
@@ -611,9 +678,9 @@ func compactTokens(n int64) string {
 	}
 }
 
-// trayIcon draws a small monochrome template icon (a filled ring) so the status item is
-// visible next to the text label. macOS recolors a template icon for light and dark menu
-// bars; the other platforms simply show it as-is.
+// trayIcon draws a small ring so the status item is visible next to the text label. It is a
+// mid grey that reads on light and dark menu bars rather than a macOS template image: Wails
+// never clears the template flag, which would flatten a coloured sprite set later.
 func trayIcon() []byte {
 	const size = 22
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
@@ -624,7 +691,7 @@ func trayIcon() []byte {
 			dx, dy := float64(x)+0.5-cx, float64(y)+0.5-cy
 			dist := dx*dx + dy*dy
 			if dist <= outer*outer && dist >= inner*inner {
-				img.SetRGBA(x, y, color.RGBA{R: 0, G: 0, B: 0, A: 255})
+				img.SetRGBA(x, y, color.RGBA{R: 142, G: 142, B: 147, A: 255})
 			}
 		}
 	}

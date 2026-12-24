@@ -1,6 +1,8 @@
 package pokemon
 
 import (
+	"image"
+	"image/color"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -38,6 +40,26 @@ func TestViewKeepsTheDisguise(t *testing.T) {
 	}
 	if _, err := f.Species(22); err != errNotOwned {
 		t.Errorf("a planned form is readable: %v", err)
+	}
+}
+
+func TestSquareIcon(t *testing.T) {
+	red := color.NRGBA{R: 255, A: 255}
+	src := image.NewNRGBA(image.Rect(0, 0, 96, 96))
+	for x := 30; x < 50; x++ { // 20 wide, 10 high, off centre
+		for y := 70; y < 80; y++ {
+			src.Set(x, y, red)
+		}
+	}
+	if small := squareIcon(src, 0); small.Bounds().Dx() != 20 || opaqueBounds(small) != image.Rect(0, 5, 20, 15) {
+		t.Errorf("tray icon: %v holding %v", small.Bounds(), opaqueBounds(small))
+	}
+	big := squareIcon(src, 512) // 409 usable pixels hold a scale of 20
+	if got := opaqueBounds(big); big.Bounds().Dx() != 512 || got != image.Rect(56, 156, 456, 356) {
+		t.Errorf("dock icon: %v holding %v", big.Bounds(), got)
+	}
+	if empty := squareIcon(image.NewNRGBA(image.Rect(0, 0, 4, 4)), 0); empty.Bounds().Dx() != 1 {
+		t.Errorf("an empty sprite gives %v", empty.Bounds())
 	}
 }
 

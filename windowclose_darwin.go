@@ -20,12 +20,25 @@ static void agentsSetActivationPolicy(int policy) {
         }
     });
 }
+
+// agentsSetDockIcon replaces the Dock tile image, or restores the bundle's own when length is
+// zero. The bytes belong to Go, so they are copied before the block that outlives this call.
+static void agentsSetDockIcon(const void *bytes, int length) {
+    NSData *data = length > 0 ? [[NSData alloc] initWithBytes:bytes length:length] : nil;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSImage *image = data ? [[NSImage alloc] initWithData:data] : nil;
+        [NSApp setApplicationIconImage:image];
+        [image release];
+        [data release];
+    });
+}
 */
 import "C"
 
 import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"unsafe"
 )
 
 // setDockIconVisible shows or hides the Dock tile. Hiding switches to the accessory policy,
@@ -36,6 +49,15 @@ func setDockIconVisible(visible bool) {
 		policy = C.NSApplicationActivationPolicyRegular
 	}
 	C.agentsSetActivationPolicy(C.int(policy))
+}
+
+// setDockIcon shows a PNG as the Dock tile. Empty data restores the application's own icon.
+func setDockIcon(png []byte) {
+	if len(png) == 0 {
+		C.agentsSetDockIcon(nil, 0)
+		return
+	}
+	C.agentsSetDockIcon(unsafe.Pointer(&png[0]), C.int(len(png)))
 }
 
 // installWindowCloseBehavior turns the window's close button into "hide to the menu bar":

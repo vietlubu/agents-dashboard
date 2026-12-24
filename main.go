@@ -179,7 +179,7 @@ func main() {
 	}
 
 	openMainWindow(app)
-	setupTray(app, settings, sleepSvc)
+	setupTray(app, settings, sleepSvc, companion)
 
 	app.OnShutdown(func() {
 		scheduler.Stop()
