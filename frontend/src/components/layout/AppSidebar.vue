@@ -8,6 +8,7 @@ const items = [
   { to: "/models", key: "nav.models" },
   { to: "/events", key: "nav.events" },
   { to: "/sessions", key: "nav.sessions" },
+  { to: "/pokemon", key: "nav.pokemon" },
   { to: "/settings", key: "nav.settings" },
 ];
 </script>

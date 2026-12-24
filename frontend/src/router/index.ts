@@ -14,6 +14,7 @@ export const router = createRouter({
     { path: "/models", name: "models", component: () => import("@/views/ModelsView.vue") },
     { path: "/events", name: "events", component: () => import("@/views/EventsView.vue") },
     { path: "/sessions", name: "sessions", component: () => import("@/views/SessionsView.vue") },
+    { path: "/pokemon", name: "pokemon", component: () => import("@/views/PokemonView.vue") },
     { path: "/settings", name: "settings", component: () => import("@/views/SettingsView.vue") },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
