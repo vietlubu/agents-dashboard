@@ -184,7 +184,8 @@ it touched and commit them in the same turn — never leave finished work sittin
   `requestId`, refetches on `filters.query` change and on `sync.dataVersion` (extra deps for
   view-local params like pagination). Writes call `api.*` actions directly.
 - Charts: only through `components/charts/ChartBox.vue`; colors are CSS vars resolved at draw
-  time via `lib/chart.ts`, and the chart is destroyed/rebuilt on theme change.
+  time via `lib/chart.ts`. New data and theme changes update the chart in place (never
+  destroy/rebuild, which flashes); pass `config` as a computed, since only a new object redraws.
 - Styling: CSS custom properties in `styles/variables.css` (dark in `:root`, light overrides
   under `:root[data-theme="light"]`), switched by one `data-theme` attribute on `<html>`
   (`lib/theme.ts`). Semantic classes (`.card`, `.num`, `.grid-4`, …) live in

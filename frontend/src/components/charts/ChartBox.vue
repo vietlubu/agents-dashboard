@@ -42,8 +42,22 @@ let chart: Chart | null = null;
 
 function render() {
   if (!canvas.value) return;
-  chart?.destroy();
-  chart = new Chart(canvas.value, withResolvedColors(props.config));
+  const next = withResolvedColors(props.config);
+  if (!chart) {
+    chart = new Chart(canvas.value, next);
+    return;
+  }
+  // Chart.js tracks a series by the identity of its dataset object, so the drawn objects are
+  // kept and refilled: a new object would animate from the baseline again. Matching by label
+  // keeps a series' shapes when the ranking reorders it.
+  const drawn = [...chart.data.datasets];
+  chart.data.labels = next.data.labels;
+  chart.data.datasets = next.data.datasets.map((dataset) => {
+    const index = drawn.findIndex((d) => d.label === dataset.label);
+    return index < 0 ? dataset : Object.assign(drawn.splice(index, 1)[0], dataset);
+  });
+  chart.options = next.options ?? {};
+  chart.update();
 }
 
 onMounted(render);
@@ -52,9 +66,8 @@ onBeforeUnmount(() => {
   chart = null;
 });
 
-// A configuration change means new data: rebuild rather than mutate, which keeps the
-// callers free of Chart.js's update semantics.
-watch(() => props.config, render, { deep: true });
+// Callers pass a computed, so new data always arrives as a new configuration object.
+watch(() => props.config, render);
 
 // Charts draw resolved colours into a canvas, so switching theme has to redraw.
 watch(

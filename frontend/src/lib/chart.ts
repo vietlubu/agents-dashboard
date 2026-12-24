@@ -54,7 +54,7 @@ export function seriesColor(index: number): string {
  *
  * Every colour helper below goes through this, which makes any computed that builds a chart
  * configuration depend on the theme: switching theme recomputes the colours it baked in, so
- * an already-drawn chart is rebuilt with the new palette instead of keeping the old one.
+ * an already-drawn chart is updated with the new palette instead of keeping the old one.
  */
 function themeToken(name: string, fallback: string): string {
   // Reading the choice marks the dependency; the value itself is applied to <html> by

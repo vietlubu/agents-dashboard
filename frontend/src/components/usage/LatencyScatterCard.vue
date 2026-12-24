@@ -36,6 +36,9 @@ const config = computed(() => ({
     })),
   },
   options: baseChartOptions({
+    // Points arrive newest first, so one new sample shifts every index and an animated
+    // update would send each dot flying to its neighbour's position.
+    animation: false,
     plugins: {
       legend: { display: true, labels: { color: "#98a0b3", boxWidth: 10 } },
       tooltip: {
