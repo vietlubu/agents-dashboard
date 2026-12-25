@@ -29,17 +29,17 @@ func TestStatusShape(t *testing.T) {
 		st   statusJSON
 		want string
 	}{
-		"pokemon": {buildStatus(now, tot, rows, 2, mon, sprite), `{"version":1,"updatedAt":1766560000,"activeSessions":2,` +
+		"pokemon": {buildStatus(now, tot, rows, 2, "agent", mon, sprite), `{"version":1,"updatedAt":1766560000,"activeSessions":2,"sleepMode":"agent",` +
 			`"today":{"tokens":164200000,"input":1000,"output":900000,"cacheHit":75,"cost":112.5},` +
 			`"harnesses":[{"name":"omp","tokens":120000000,"cost":80.25}],` +
 			`"pokemon":{"egg":false,"name":"Fearow","level":56,"shiny":false,"final":true,"used":500000000,"threshold":750000000,"available":1200000000},` +
 			`"sprite":{"frames":["/icons/0.png","/icons/1.png"],"size":105,"frameMs":210}}`},
-		"egg": {buildStatus(now, store.Totals{}, nil, 0, egg, nil), `{"version":1,"updatedAt":1766560000,"activeSessions":0,` +
+		"egg": {buildStatus(now, store.Totals{}, nil, 0, "off", egg, nil), `{"version":1,"updatedAt":1766560000,"activeSessions":0,"sleepMode":"off",` +
 			`"today":{"tokens":0,"input":0,"output":0,"cacheHit":0,"cost":0},"harnesses":[],` +
 			`"pokemon":{"egg":true,"name":"","level":0,"shiny":false,"final":false,"used":1000,"threshold":5000000,"available":0},` +
 			`"sprite":null}`},
-		"unreadable companion": {buildStatus(now, store.Totals{}, []store.BreakdownRow{}, 0, nil, nil),
-			`{"version":1,"updatedAt":1766560000,"activeSessions":0,` +
+		"unreadable companion": {buildStatus(now, store.Totals{}, []store.BreakdownRow{}, 0, "off", nil, nil),
+			`{"version":1,"updatedAt":1766560000,"activeSessions":0,"sleepMode":"off",` +
 				`"today":{"tokens":0,"input":0,"output":0,"cacheHit":0,"cost":0},"harnesses":[],"pokemon":null,"sprite":null}`},
 	} {
 		got, err := json.Marshal(tc.st)

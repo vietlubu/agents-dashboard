@@ -264,9 +264,18 @@ tray's **Quit** or Cmd+Q. On Windows and Linux closing the window keeps its usua
 
 While it runs, the desktop app keeps `status.json` in the data directory for other status bars
 (SketchyBar, for example): today's tokens, cost and top harnesses, the number of active sessions,
-the Pokémon being raised and the paths of its sprite frames. It is replaced after every scan and
-at least every 30 seconds, and removed on quit. Treat an `updatedAt` older than five minutes as
-"not running". `sprite` is `null` when the Pokémon icon is switched off.
+the sleep prevention mode, the Pokémon being raised and the paths of its sprite frames. It is
+replaced after every scan and settings change and at least every 30 seconds, and removed on quit.
+Treat an `updatedAt` older than five minutes as "not running". `sprite` is `null` when the Pokémon
+icon is switched off.
+
+To change the sleep prevention mode from a script, send `sleepMode off`, `sleepMode agent` or
+`sleepMode always` to the unix socket `control.sock` in the same directory; it answers `ok` or
+`error`. Only your own user can open it, and it accepts nothing else:
+
+```bash
+echo "sleepMode always" | nc -U "$HOME/Library/Application Support/agents-dashboard/control.sock"
+```
 
 ## CLI scan report
 

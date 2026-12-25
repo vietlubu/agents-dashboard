@@ -50,6 +50,7 @@ type statusJSON struct {
 	Version        int             `json:"version"`
 	UpdatedAt      int64           `json:"updatedAt"`
 	ActiveSessions int64           `json:"activeSessions"`
+	SleepMode      string          `json:"sleepMode"`
 	Today          statusToday     `json:"today"`
 	Harnesses      []statusHarness `json:"harnesses"`
 	Pokemon        *statusPokemon  `json:"pokemon"`
@@ -178,14 +179,14 @@ func (s *statusFile) publish(ctx context.Context) error {
 	if st, err := s.deps.Pokemon.TrayState(); err == nil {
 		mon = &st
 	}
-	return writeStatus(s.dir, buildStatus(now, tot, rows, active, mon, s.loadSprite(ctx, mon)))
+	return writeStatus(s.dir, buildStatus(now, tot, rows, active, snap.SleepMode, mon, s.loadSprite(ctx, mon)))
 }
 
 // buildStatus is the file's content. A nil mon means the companion cannot be read.
 func buildStatus(now time.Time, tot store.Totals, rows []store.BreakdownRow, active int64,
-	mon *pokemon.TrayState, sprite *statusSprite) statusJSON {
+	sleepMode string, mon *pokemon.TrayState, sprite *statusSprite) statusJSON {
 	out := statusJSON{
-		Version: 1, UpdatedAt: now.Unix(), ActiveSessions: active,
+		Version: 1, UpdatedAt: now.Unix(), ActiveSessions: active, SleepMode: sleepMode,
 		Today: statusToday{Tokens: tot.Total, Input: tot.Input, Output: tot.Output,
 			CacheHit: cacheHitRate(tot), Cost: tot.CostUSD},
 		Harnesses: make([]statusHarness, 0, len(rows)),

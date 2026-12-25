@@ -338,6 +338,7 @@ func setupTray(app *application.App, setSvc *service.SettingsService, sleepSvc *
 	t.refresh()
 	go t.loop()
 	startStatusFile(app, deps)
+	startControl(app, setSvc, deps)
 }
 
 // openWindow brings the window back from the menu bar, restoring the Dock icon first.
